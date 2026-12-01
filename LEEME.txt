@@ -1,0 +1,40 @@
+ASISTENTE SENATI — prototipo académico (no oficial)
+
+PRUEBA LOCAL (Windows, PowerShell)
+1. Extrae este ZIP en una carpeta nueva. Conserva el proyecto anterior y su .env.
+2. Abre la carpeta nueva en VS Code.
+3. py -3.12 -m venv venv
+4. .\venv\Scripts\Activate.ps1
+5. python -m pip install -r requirements.txt
+6. Copia .env.example a .env y configura la clave, endpoint y nombre de despliegue reales de Azure OpenAI. Si ya tienes un .env funcional, puedes copiarlo desde el proyecto anterior sin publicarlo. No uses claves de ejemplo.
+7. python app.py
+8. Abre http://127.0.0.1:5000/ en Chrome o Edge y autoriza el micrófono.
+9. /api/estado comprueba la BD y presencia de configuración (no llama a Azure).
+10. python ver_solicitudes.py permite consultar registros locales sin pandas.
+
+PRUEBAS
+- Pregunta por carreras y luego haz una pregunta de seguimiento.
+- Hablar, Pausar, Reanudar, Terminar; revisa el texto antes de Enviar.
+- Cancelar debe restaurar el borrador anterior incluso después de pausar.
+- Prueba lectura automática, Pausar, Reanudar, Detener.
+- Registra una solicitud con alias ficticio y verifica el ID y la base.
+- Nueva conversación limpia el historial visible y detiene la lectura.
+- Sin micrófono compatible o permiso, usa el texto.
+- python -m unittest discover -s tests -v (pruebas de almacenamiento y endpoint; no consume IA).
+
+PUBLICACIÓN EN AZURE APP SERVICE
+Usa un repositorio privado separado de InnovVentas. No publiques .env ni senati.db.
+Crea una aplicación web Linux con Python 3.12 y conecta GitHub Actions.
+Configura las variables de entorno AZURE_OPENAI_API_KEY, AZURE_OPENAI_ENDPOINT,
+AZURE_OPENAI_MODEL, FLASK_SECRET_KEY (32+ caracteres), DEMO_PASSWORD (12+ caracteres).
+Puedes generar cada secreto con python -c "import secrets; print(secrets.token_urlsafe(32))".
+En Azure las dos últimas variables son obligatorias; el inicio falla si faltan.
+Configura HTTPS y el comando de inicio:
+gunicorn --bind=0.0.0.0:8000 --workers 1 --timeout 120 app:app
+La base de Azure se crea automáticamente en /home/senati_web/senati.db.
+Verifica que el almacenamiento sobreviva a un reinicio en tu recurso.
+En Azure, las cookies requieren HTTPS y se exige contraseña de demostración.
+Límites iniciales: 5 consultas por minuto por sesión, 100 intentos de consulta en 24 horas globales; 5 registros por hora por sesión, 100 diarios globales. El límite de acceso es 5 intentos por sesión y 40 globales en 5 minutos. Son límites académicos, no un tope monetario. Una contraseña compartida no identifica usuarios individuales.
+
+ALCANCE Y PRIVACIDAD
+No es un canal oficial SENATI; no se conecta a matrícula oficial ni recupera datos vigentes en vivo. No ingreses información sensible ni datos reales en las solicitudes. El texto de chat se envía a Azure; la voz puede procesarse por el proveedor del navegador. Las solicitudes se guardan en SQLite; no existe un panel público de solicitudes. La voz depende del navegador, permisos y sistema. El proyecto está diseñado para abrirse como página independiente, no en iframe de WordPress.

@@ -1,0 +1,30 @@
+# Credenciales privadas
+.env
+.env.*
+!.env.example
+
+# Entorno virtual
+venv/
+.venv/
+
+# Archivos temporales
+__pycache__/
+*.pyc
+*.pyo
+
+# Base de datos
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Archivos del editor
+.vscode/
+.idea/
+
+# Otros archivos
+*.zip
+*.log
+Thumbs.db
